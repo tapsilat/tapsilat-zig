@@ -514,6 +514,35 @@ test "elements createSession posts a pay session and decodes the client secret" 
     try testing.expectEqualStrings("https://checkout.tapsilat.dev", value.elements_base_url.?);
 }
 
+test "elements createSession sends card_id only when it is set" {
+    var fake = Fake.init(testing.allocator);
+    defer fake.deinit();
+    var client = fake.client();
+    defer client.deinit();
+    try fake.on(.POST, "/api/v1/elements/sessions", .{ .body = "{\"id\":\"es_test_1\",\"client_secret\":\"es_test_1_secret_x\"}" });
+
+    const with_card = try client.elements().createSession(.{
+        .purpose = @tagName(tapsilat.ElementsPurpose.pay),
+        .order_reference_id = "order-ref-1",
+        .card_id = "card-1",
+    });
+    defer with_card.deinit();
+    try testing.expectEqualStrings(
+        "{\"purpose\":\"pay\",\"order_reference_id\":\"order-ref-1\",\"card_id\":\"card-1\"}",
+        fake.last(.POST, "/api/v1/elements/sessions").?.body.?,
+    );
+
+    const without_card = try client.elements().createSession(.{
+        .purpose = @tagName(tapsilat.ElementsPurpose.pay),
+        .order_reference_id = "order-ref-1",
+    });
+    defer without_card.deinit();
+    try testing.expectEqualStrings(
+        "{\"purpose\":\"pay\",\"order_reference_id\":\"order-ref-1\"}",
+        fake.last(.POST, "/api/v1/elements/sessions").?.body.?,
+    );
+}
+
 test "elements createSession sends a tokenize session's owner and mode" {
     var fake = Fake.init(testing.allocator);
     defer fake.deinit();

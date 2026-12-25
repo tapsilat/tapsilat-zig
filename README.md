@@ -173,6 +173,12 @@ A `pay` session needs `order_reference_id`. A `tokenize` session saves a card fo
 `cancelSession` cancels a session that is still waiting for a card; a session that is confirming
 or has completed comes back unchanged.
 
+To pay with a saved card, set `card_id` on a `pay` session to a saved card of the order's customer.
+The card sheet then shows that card and asks only for its CVC. `card_id` cannot be combined with
+`save_card = true`. On success `card.id` is that card, and `card.exp_month` and `card.exp_year` are
+0. If the card was deleted after the session was created, the session is `failed` with
+`last_error.code` `card_unavailable` and nothing was charged.
+
 `status`, `purpose` and the card `brand` are kept as text, so values added later still decode.
 `knownStatus()`, `knownPurpose()` and `knownBrand()` return them as `ElementsStatus`,
 `ElementsPurpose` and `ElementsCardBrand`, or null for a value this SDK version does not know.
