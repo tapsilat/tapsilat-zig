@@ -1700,6 +1700,9 @@ pub const ElementsSessionCreateRequest = struct {
     mode: ?i64 = null,
     /// "pay": lets the buyer save the card.
     save_card: ?bool = null,
+    /// "pay": a saved card of the order's customer. The card sheet shows that card and asks only for
+    /// its CVC. Cannot be combined with `save_card = true`.
+    card_id: ?[]const u8 = null,
 };
 
 /// The state of an Elements session, as `Elements.getSession` and `Elements.cancelSession` return
@@ -1773,6 +1776,8 @@ pub const ElementsSessionWithSecret = struct {
     }
 };
 
+/// The card a session used. For a session created with a `card_id`, `id` is that card and
+/// `exp_month` and `exp_year` are 0.
 pub const ElementsCardSummary = struct {
     id: ?[]const u8 = null,
     /// Such as "visa" or "troy"; see `knownBrand`.
@@ -1789,7 +1794,9 @@ pub const ElementsCardSummary = struct {
 
 /// An Elements error object, as a session's `last_error` carries it.
 pub const ElementsError = struct {
-    /// A stable code such as "card_declined" or "attempts_exhausted".
+    /// A stable code such as "card_declined" or "attempts_exhausted". "card_unavailable" means the
+    /// saved card was deleted after the session was created: nothing was charged and the session is
+    /// "failed".
     code: ?[]const u8 = null,
     message: ?[]const u8 = null,
     retryable: ?bool = null,
